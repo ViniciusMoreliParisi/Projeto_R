@@ -15,11 +15,11 @@ library(readxl)
 ## a) Importe o arquivo, apresente o comando utilizado e exiba as seis primeiras observações.
 
 ```{R}
-# A planilha tem 6 linhas de título/descrição/cabeçalho antes dos dados
+# A planilha tem 5 linhas de título/descrição/cabeçalho antes dos dados
 # e uma linha de fonte no fim; '-' (filhos de solteiros) vira NA
 dados <- read_excel("Dados/TabelaBussabMorettin.xlsx",
                     sheet = "Tabela original",
-                    skip = 6,
+                    skip = 5,
                     col_names = FALSE,
                     n_max = 36,
                     na = "-")
@@ -398,9 +398,8 @@ boxplot(dados$salario,
         ylab = "Salário (em salários mínimos)",
         col = "gold")
 
+# Linhas tracejadas: cercas do item 6(c), LI e LS
 abline(h = c(lim_inf, lim_sup), col = "red", lty = 2, lwd = 2)
-legend("topleft", legend = "Cercas do critério 1,5×IIQ",
-       col = "red", lty = 2, lwd = 2, bty = "n", cex = 0.8, inset = 0.02)
 ```
 
 **Interpretação:** O boxplot da Questão 4(d) não exibe nenhum ponto isolado além das cercas — exatamente o resultado numérico do item 6(c). Como não há outliers, os bigodes terminam nos próprios valores extremos da amostra, 4,00 e 23,30 SM, ambos dentro dos limites calculados (-2,21 e 23,82; linhas tracejadas vermelhas).

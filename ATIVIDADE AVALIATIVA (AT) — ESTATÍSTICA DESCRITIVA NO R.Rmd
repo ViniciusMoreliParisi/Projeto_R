@@ -14,65 +14,72 @@ library(readxl)
 
 ## a) Importe o arquivo, apresente o comando utilizado e exiba as seis primeiras observações.
 
-```{R}
-# A planilha tem 5 linhas de título/descrição/cabeçalho antes dos dados
-# e uma linha de fonte no fim; '-' (filhos de solteiros) vira NA
-dados <- read_excel("Dados/TabelaBussabMorettin.xlsx",
-                    sheet = "Tabela original",
-                    skip = 5,
-                    col_names = FALSE,
-                    n_max = 36,
-                    na = "-")
+### O comando utilizado foi o `c()`, que é utilizado para exibir mais de uma linha (row), de uma vez.
+
+```{r q1-a}
+dados <- read_excel("Dados/TabelaBussabMorettin.xlsx")
 dados[c(1,2,3,4,5,6),]
 ```
 
 ## b) Identifique o número de observações e de variáveis.
 
+### Os comandos utilizados foram `dim()`, que trás as dimensões da matriz, e, em seguida, e o comando print, que serve para a saída de dados. Ainda, é importante lembrar que o `paste()` serve para permtir a saída de texto, juntamente com variáveis.
+
 ```{r q1-b}
 dim(dados)
-cat("Observações:", nrow(dados), "| Variáveis:", ncol(dados))
+print(paste("Observações:", nrow(dados), "| Variáveis:", ncol(dados)))
 ```
 
 ## c) Atribua nomes adequados às variáveis e classifique cada uma quanto à natureza estatística. Trate o número do funcionário como identificador.
 
+### Os comandos utilizados foram `colnames()`, que permite atribuir nomes às colunas da matriz, e o `names()`, que imprime o nome das colunas.
+
 ```{r q1-c}
-# Ajuste a ordem dos nomes conforme as colunas do seu arquivo
-colnames(dados) <- c("id", "estado_civil", "grau_instrucao", "n_filhos", "salario", "idade_anos", "idade_meses", "regiao")
+colnames(dados) <- c("Identificador", "Estado Civil", "Grau de instrução", "Número de filhos", "Número de salários", "Idade (anos)", "Idade (meses)", "Região de procedência")
 names(dados)
 ```
 
 - **Classificação estatística:**
-  - `id`: Identificador (não entra como variável de análise).
-  - `estado_civil`: Qualitativa nominal.
-  - `grau_instrucao`: Qualitativa ordinal.
-  - `n_filhos`: Quantitativa discreta.
-  - `salario`: Quantitativa contínua.
-  - `idade_anos` e `idade_meses`: Quantitativas discretas (que compõem a idade contínua).
-  - `regiao`: Qualitativa nominal.
+  - `Identificador`: Identificador (não entra como variável de análise).
+  - `Estado Civil`: Qualitativa nominal.
+  - `Grau de instrução`: Qualitativa ordinal.
+  - `Número de filhos`: Quantitativa discreta.
+  - `Número de salários`: Quantitativa contínua.
+  - `Idade (anos)` e `Idade (meses)`: Quantitativas discretas, que compõem a idade (natureza contínua).
+  - `Região de procedência`: Qualitativa nominal.
 
 ## d) Verifique a estrutura do banco e indique eventuais conversões necessárias para fatores.
 
+### Os comandos utilizados foram `sapply(dados, class)` para conferir o tipo de cada coluna e `as.factor()` / `as.ordered()` / `as.integer()` / `as.numeric()` para converter as variáveis qualitativas em fatores.
+
 ```{r q1-d}
-str(dados)
+sapply(dados, class)
+```
 
-# Conversão das variáveis qualitativas para fator
-dados$estado_civil <- factor(dados$estado_civil)
-dados$grau_instrucao <- factor(dados$grau_instrucao, 
-                               levels = c("fundamental", "médio", "superior"), 
-                               ordered = TRUE)
-dados$regiao <- factor(dados$regiao)
+### Observa-se que os dados de `Estado Civil`, `Região de procedência`, `Grau de instrução`, `Número de filhos`. `Idade (anos)`, `Idade (meses)`, e `Número de salários` possuem tipos de dados inadequados. A fim de corrigir os tipos de dados, implementamos `as.factor` e `as.ordered`:
 
-str(dados)
+```{r q1-d}
+dados$`Estado Civil` <- as.factor(dados$`Estado Civil`)
+dados$`Região de procedência` <- as.factor(dados$`Região de procedência`)
+dados$`Grau de instrução` <- as.ordered(dados$`Grau de instrução`)
+dados$`Número de filhos` <- as.integer(dados$`Número de filhos`)
+dados$`Idade (anos)` <- as.integer(dados$`Idade (anos)`)
+dados$`Idade (meses)` <- as.integer(dados$`Idade (meses)`)
+dados$`Número de salários` <- as.numeric(dados$`Número de salários`)
+
+sapply(dados, class)
 ```
 
 ## e) Explique as colunas de anos e meses de idade e crie uma variável que represente a idade em anos, com parte fracionária.
 
+### As colunas de `Idade (anos)` e `Idade (meses)` representam duas partes que compõe a idade, de carater contínuo. Nesse sentido, anos são a parte inteira e meses a parte decimal.
+
 ```{r q1-e}
-dados$idade_total <- dados$idade_anos + (dados$idade_meses / 12)
-head(dados[, c("idade_anos", "idade_meses", "idade_total")])
+dados$`Idade Total` <- dados$`Idade (anos)` + (dados$`Idade (meses)` / 12)
+head(dados[, c("Idade (anos)", "Idade (meses)", "Idade Total")])
 ```
 
-- **Explicação:** A idade completa do funcionário foi dividida em anos inteiros e meses excedentes (0 a 11). Para obter a idade fracionária, somam-se os anos aos meses divididos por 12.
+###Após executar o chunk acima, foi adicionada uma nova coluna à tabela. A coluna `Idade Total` representa o caráter contínuo da idade, somando as partes de idade inteira com a fracionária (`Idade (meses)`/12)
 
 ------------------------------------------------------------------------
 
@@ -80,24 +87,27 @@ head(dados[, c("idade_anos", "idade_meses", "idade_total")])
 
 ## a) Para Estado civil, Grau de instrução e Região de procedência, construa tabelas de frequências absolutas e relativas.
 
+### Os comandos utilizados foram `table()`, que cria uma tabela de frequência absoluta, a partir das respectivas colunas da tabela original `dados`, e a `prop.table()` que cria uma tabela de frequência relativa. Além disso, a função cbind() surge para unir as duas tabelas, como colunas de uma tabela só.
+
 ```{r q2-a}
 # Estado Civil
-tab_ec_abs <- table(dados$estado_civil)
+tab_ec_abs <- table(dados$`Estado Civil`)
 tab_ec_rel <- prop.table(tab_ec_abs)
 cbind(Absoluta = tab_ec_abs, Relativa = round(tab_ec_rel, 4))
 
 # Grau de Instrução
-tab_gi_abs <- table(dados$grau_instrucao)
+tab_gi_abs <- table(dados$`Grau de instrução`)
 tab_gi_rel <- prop.table(tab_gi_abs)
 cbind(Absoluta = tab_gi_abs, Relativa = round(tab_gi_rel, 4))
 
 # Região de Procedência
-tab_reg_abs <- table(dados$regiao)
+tab_reg_abs <- table(dados$`Região de procedência`)
 tab_reg_rel <- prop.table(tab_reg_abs)
 cbind(Absoluta = tab_reg_abs, Relativa = round(tab_reg_rel, 4))
 ```
 
 ## b) Apresente as frequências relativas em porcentagem.
+### Além dos comandos já citados, o comando round() arredonda a frequência relativa, transformando as variáveis contínuas em porcentagens `(*100)`, com duas casas de aproximação `(*100,2)`.
 
 ```{r q2-b}
 cbind(Absoluta = tab_ec_abs, Porcentagem = round(tab_ec_rel * 100, 2))
@@ -106,6 +116,7 @@ cbind(Absoluta = tab_reg_abs, Porcentagem = round(tab_reg_rel * 100, 2))
 ```
 
 ## c) Identifique a categoria modal de cada variável.
+### Os comandos utilizados foram `names()`, para acessar as categorias (nomes) das modas de cada variável, e `wich.max()`, que acessa a tabela e traz o valor mais frequente (moda), daquele conjunto de dados.
 
 ```{r q2-c}
 cat("Moda Estado Civil:", names(which.max(tab_ec_abs)), "\n")
@@ -115,27 +126,17 @@ cat("Moda Região:", names(which.max(tab_reg_abs)), "\n")
 
 ## d) Para número de filhos, construa tabela com frequências absolutas, relativas e acumuladas. Comente se frequências acumuladas fazem sentido para todas as variáveis desta questão.
 
-```{r q2-d}
-# Nota: table() ignora NAs por padrão (funcionários solteiros sem registro de filhos)
-tab_filhos <- table(dados$n_filhos)
-freq_rel_f <- prop.table(tab_filhos)
-freq_acum_abs <- cumsum(tab_filhos)
-freq_acum_rel <- cumsum(freq_rel_f)
+### Não. As frequências acumuladas só fazem sentido quando existe uma ordem natural entre os valores ou categorias, permitindo interpretar quantos indivíduos possuem "até determinado valor" (como ocorre nas variáveis quantitativas, ex.: `Número de filhos`, e qualitativas ordinais, ex.: `Grau de instrução`). Para variáveis qualitativas nominais (como `Estado Civil` e `Região de procedência`), a acumulação não tem interpretação estatística, pois a ordenação das categorias é arbitrária (ausente de significado).
 
-cbind(
-  Absoluta = tab_filhos,
-  Relativa_Pct = round(freq_rel_f * 100, 2),
-  Acum_Abs = freq_acum_abs,
-  Acum_Pct = round(freq_acum_rel * 100, 2)
-)
+```{r q2-d}
+# Número de filhos
+tab_nf_abs <- table(dados$`Número de filhos`)
+tab_nf_rel <- prop.table(tab_nf_abs)
+cbind(Absoluta = tab_nf_abs, Relativa = round(tab_nf_rel, 4))
 ```
 
-- **Comentário:** Frequências acumuladas só fazem sentido para variáveis que possuem **ordem natural** (quantitativas como `n_filhos` ou qualitativas ordinais como `grau_instrucao`). Não fazem sentido para variáveis nominais (`estado_civil` e `regiao`).
 
-## e) Interprete brevemente a composição dos funcionários.
-
-*(Escreva aqui sua interpretação com base nos percentuais obtidos acima: perfil predominante de estado civil, escolaridade, origem geográfica e número de filhos).*
-
+### Quanto ao estado civil, observa-se equilíbrio entre casados e solteiros, com leve predominância de casados (cerca de 55,6% contra 44,4% de solteiros). Em relação à escolaridade, a maioria dos funcionários possui até o ensino médio completo, sendo o ensino médio a categoria modal e o ensino superior a menos frequente. Na origem geográfica, a distribuição é homogênea entre capital, interior e outra região (1/3 cada). Por fim, considerando os funcionários com registro de filhos, a maior concentração ocorre em até 2 filhos — com destaque para 2 filhos (35%) —, reduzindo-se gradualmente para 3 filhos (15%) e 4 filhos (5%).
 ------------------------------------------------------------------------
 
 # Questão 3

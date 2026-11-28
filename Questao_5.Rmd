@@ -1,0 +1,318 @@
+
+
+```{r preparar-variaveis-q5, include=FALSE}
+# A Questão 5 reutiliza a base 'funcionarios' (Questão 1) e a tabela
+# de classes construída na Questão 3.
+objetos_necessarios <- c(
+  "funcionarios", "salario", "limites_classes", "rotulos_classes",
+  "ponto_medio", "frequencia_absoluta", "exibir_tabela_q34"
+)
+objetos_ausentes <- objetos_necessarios[!sapply(objetos_necessarios, exists)]
+
+if (length(objetos_ausentes) > 0) {
+  stop(paste(
+    "Execute antes as Questões 1 e 3. Objetos não encontrados:",
+    paste(objetos_ausentes, collapse = ", ")
+  ))
+}
+```
+
+# Questão 5 — Medidas de posição dos salários
+
+Nesta questão, são calculadas as medidas de tendência central (média, mediana e moda) e as separatrizes (quartis e percentis) dos salários, expressos em salários mínimos. Também se compara a média dos dados originais com a média calculada a partir da distribuição agrupada da Questão 3.
+
+## 5(a) Média aritmética, mediana e moda
+
+A média aritmética é a soma dos salários dividida pelo número de funcionários:
+
+\[
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i
+\]
+
+A mediana é o valor central dos dados ordenados. Como $n = 36$ é par, ela é a média entre as observações de ordem 18 e 19:
+
+\[
+Md = \frac{x_{(18)} + x_{(19)}}{2}
+\]
+
+A moda é o valor que mais se repete. Para verificar se ela existe, conta-se quantas vezes cada salário aparece com `table()`.
+
+```{r q5a}
+# Média e mediana
+media_salario <- mean(salario)
+mediana_salario <- median(salario)
+
+# Conferência da mediana pelas observações centrais ordenadas
+salario_ordenado <- sort(salario)
+salario_ordenado[c(18, 19)]
+
+# Moda: frequência de cada valor de salário
+frequencia_valores <- table(salario)
+maior_repeticao <- max(frequencia_valores)
+maior_repeticao
+
+if (maior_repeticao == 1) {
+  moda_salario <- "Não existe (amodal)"
+} else {
+  moda_salario <- paste(
+    names(frequencia_valores)[frequencia_valores == maior_repeticao],
+    collapse = "; "
+  )
+}
+
+resumo_centrais <- data.frame(
+  Media = media_salario,
+  Mediana = mediana_salario,
+  Moda = moda_salario
+)
+
+exibir_tabela_q34(
+  resumo_centrais,
+  caption = "Medidas de tendência central dos salários",
+  digits = 3,
+  booktabs = TRUE,
+  col.names = c("Média", "Mediana", "Moda"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+**Interpretação:** O salário médio é de aproximadamente 11,12 salários mínimos. A mediana é 10,165 salários mínimos, obtida pela média entre 9,80 e 10,53 (18ª e 19ª observações ordenadas). Assim, metade dos funcionários recebe até 10,165 salários mínimos. Nenhum salário se repete, pois a maior frequência observada em `table()` é 1. Portanto, **a distribuição é amodal**: não existe moda para os dados brutos. Isso é comum em variáveis contínuas registradas com duas casas decimais.
+
+## 5(b) Quartis Q1 e Q3 e percentis P10 e P90
+
+Os quantis foram calculados com a função `quantile()`, usando o **método padrão do R (`type = 7`)**. Nesse método, a posição do quantil de ordem $p$ nos dados ordenados é
+
+\[
+h = (n - 1)p + 1,
+\]
+
+e, quando $h$ não é inteiro, o quantil é obtido por interpolação linear entre as duas observações vizinhas:
+
+\[
+Q(p) = x_{(\lfloor h \rfloor)} + \left(h - \lfloor h \rfloor\right)\left(x_{(\lfloor h \rfloor + 1)} - x_{(\lfloor h \rfloor)}\right)
+\]
+
+```{r q5b}
+probabilidades <- c(0.10, 0.25, 0.75, 0.90)
+
+# Quantis pelo método padrão do R (type = 7)
+quantis_salario <- quantile(salario, probs = probabilidades, type = 7)
+quantis_salario
+
+# Conferência manual: posição h e interpolação linear
+n_salarios <- length(salario)
+posicao_h <- (n_salarios - 1) * probabilidades + 1
+parte_inteira <- floor(posicao_h)
+parte_fracionaria <- posicao_h - parte_inteira
+
+quantis_manual <- salario_ordenado[parte_inteira] +
+  parte_fracionaria * (salario_ordenado[parte_inteira + 1] - salario_ordenado[parte_inteira])
+
+tabela_quantis <- data.frame(
+  Medida = c("P10", "Q1 (P25)", "Q3 (P75)", "P90"),
+  Posicao = posicao_h,
+  Valor_quantile = as.numeric(quantis_salario),
+  Valor_manual = quantis_manual
+)
+
+exibir_tabela_q34(
+  tabela_quantis,
+  caption = "Quartis e percentis dos salários (método type = 7)",
+  digits = 4,
+  booktabs = TRUE,
+  col.names = c("Medida", "Posição h", "quantile()", "Cálculo manual"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+```{r q5b-metodos}
+# Comparação com outros métodos de cálculo disponíveis em quantile()
+comparacao_metodos <- data.frame(
+  Metodo = c("type = 7 (padrão do R)", "type = 6", "type = 2"),
+  P10 = c(quantile(salario, 0.10, type = 7), quantile(salario, 0.10, type = 6), quantile(salario, 0.10, type = 2)),
+  Q1 = c(quantile(salario, 0.25, type = 7), quantile(salario, 0.25, type = 6), quantile(salario, 0.25, type = 2)),
+  Q3 = c(quantile(salario, 0.75, type = 7), quantile(salario, 0.75, type = 6), quantile(salario, 0.75, type = 2)),
+  P90 = c(quantile(salario, 0.90, type = 7), quantile(salario, 0.90, type = 6), quantile(salario, 0.90, type = 2))
+)
+
+exibir_tabela_q34(
+  comparacao_metodos,
+  caption = "Quantis dos salários segundo diferentes métodos",
+  digits = 4,
+  booktabs = TRUE,
+  col.names = c("Método", "P10", "Q1", "Q3", "P90"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+**Interpretação:** Pelo método `type = 7`, obtiveram-se P10 = 5,995, Q1 = 7,5525, Q3 = 14,06 e P90 = 16,935 salários mínimos. Assim:
+
+- 10% dos funcionários recebem até cerca de 6,0 salários mínimos;
+- 25% recebem até cerca de 7,55 salários mínimos;
+- 75% recebem até cerca de 14,06 salários mínimos;
+- apenas 10% recebem mais de cerca de 16,94 salários mínimos.
+
+A tabela comparativa mostra que outros métodos (como `type = 6`, que usa a posição $(n+1)p$, e `type = 2`, que não interpola) produzem valores um pouco diferentes. Como $n = 36$ é pequeno, essas diferenças são esperadas; por isso, é importante informar o método utilizado. Neste relatório, adota-se o `type = 7`, que é o mesmo usado por padrão em `summary()` e `IQR()` no R. Observa-se que `boxplot()` utiliza as dobradiças de Tukey (`fivenum()`), que podem diferir ligeiramente desses quartis.
+
+## 5(c) Ponto médio entre o menor e o maior salário
+
+O ponto médio entre os extremos (semi-soma dos extremos) é
+
+\[
+PM = \frac{X_{\min} + X_{\max}}{2}
+\]
+
+```{r q5c}
+ponto_medio_extremos <- (min(salario) + max(salario)) / 2
+
+resultado_extremos <- data.frame(
+  Menor_salario = min(salario),
+  Maior_salario = max(salario),
+  Ponto_medio = ponto_medio_extremos
+)
+
+exibir_tabela_q34(
+  resultado_extremos,
+  caption = "Ponto médio entre os salários extremos",
+  digits = 2,
+  booktabs = TRUE,
+  col.names = c("Menor salário", "Maior salário", "Ponto médio"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+**Interpretação:** O ponto médio entre o menor (4,00) e o maior salário (23,30) é de 13,65 salários mínimos. Esse valor é bem superior à média (11,12) e à mediana (10,165), porque depende apenas dos dois valores extremos. Em particular, o maior salário (23,30) está relativamente afastado dos demais, o que desloca o ponto médio para cima. Por isso, essa medida não é adequada para representar o salário típico.
+
+## 5(d) Média ponderada com os pontos médios das classes (dados agrupados)
+
+Utilizando a tabela de frequências da Questão 3, cada classe é representada pelo seu ponto médio $x_i^*$, ponderado pela frequência absoluta $f_i$:
+
+\[
+\bar{x}_{agrupada} = \frac{\sum_{i=1}^{k} x_i^* f_i}{\sum_{i=1}^{k} f_i}
+\]
+
+```{r q5d}
+# Produto entre ponto médio e frequência absoluta de cada classe
+produto_classe <- ponto_medio * frequencia_absoluta
+
+tabela_media_agrupada <- data.frame(
+  Classe = rotulos_classes,
+  Ponto_medio = ponto_medio,
+  fi = frequencia_absoluta,
+  Produto = produto_classe
+)
+
+exibir_tabela_q34(
+  tabela_media_agrupada,
+  caption = "Cálculo da média ponderada pelos pontos médios das classes",
+  digits = 2,
+  booktabs = TRUE,
+  col.names = c("Classe", "Ponto médio ($x_i^*$)", "$f_i$", "$x_i^* \\cdot f_i$"),
+  escape = FALSE,
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+
+# Média ponderada pela fórmula
+media_agrupada <- sum(produto_classe) / sum(frequencia_absoluta)
+media_agrupada
+
+# Conferência com a função weighted.mean()
+weighted.mean(ponto_medio, frequencia_absoluta)
+```
+
+**Interpretação:** A soma dos produtos $x_i^* f_i$ é 403, e o total de funcionários é 36. Assim, a média calculada a partir da distribuição agrupada é $403/36 \approx 11,19$ salários mínimos. A função `weighted.mean()` confirma o resultado obtido pela fórmula.
+
+## 5(e) Comparação entre a média agrupada e a média dos dados originais
+
+```{r q5e}
+diferenca_medias <- media_agrupada - media_salario
+diferenca_percentual <- diferenca_medias / media_salario * 100
+
+comparacao_medias <- data.frame(
+  Media_original = media_salario,
+  Media_agrupada = media_agrupada,
+  Diferenca = diferenca_medias,
+  Diferenca_percentual = diferenca_percentual
+)
+
+exibir_tabela_q34(
+  comparacao_medias,
+  caption = "Comparação entre a média dos dados originais e a média agrupada",
+  digits = 4,
+  booktabs = TRUE,
+  col.names = c("Média original", "Média agrupada", "Diferença", "Diferença (%)"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+
+# Média real dos salários dentro de cada classe x ponto médio da classe
+media_real_classe <- tapply(
+  salario,
+  cut(salario, breaks = limites_classes, right = FALSE,
+      include.lowest = TRUE, labels = rotulos_classes),
+  mean
+)
+
+desvio_classes <- data.frame(
+  Classe = rotulos_classes,
+  Ponto_medio = ponto_medio,
+  Media_real = as.numeric(media_real_classe),
+  Diferenca = ponto_medio - as.numeric(media_real_classe)
+)
+
+exibir_tabela_q34(
+  desvio_classes,
+  caption = "Ponto médio de cada classe e média real dos salários da classe",
+  digits = 3,
+  booktabs = TRUE,
+  col.names = c("Classe", "Ponto médio", "Média real na classe", "Diferença"),
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+**Interpretação:** A média dos dados originais é 11,1222 e a média agrupada é 11,1944 salários mínimos, uma diferença de apenas 0,0722 salário mínimo (cerca de 0,65%). A diferença ocorre porque, nos dados agrupados, todos os salários de uma classe são substituídos pelo ponto médio dessa classe, o que equivale a supor que os valores estão distribuídos de forma equilibrada em torno do centro do intervalo. Na prática, essa suposição não é exata. A última tabela mostra que, da 2ª à 5ª classe, a média real dos salários fica abaixo do ponto médio (por exemplo, na classe [18,0; 21,5) a média real é 19,075, contra ponto médio 19,75), ou seja, o ponto médio superestima esses salários. Já na 1ª classe ocorre o contrário: a média real (6,017) fica acima do ponto médio (5,75). Esses desvios, positivos e negativos, compensam-se em boa parte, mas predomina a superestimação, o que explica por que a média agrupada ficou ligeiramente **maior** que a média real. Esse erro, chamado de **erro de agrupamento**, tende a ser pequeno quando as classes são estreitas e as observações estão bem distribuídas dentro delas. A média dos dados originais é a mais precisa, pois utiliza todos os valores individuais.
+
+## 5(f) A média representa adequadamente o salário típico?
+
+```{r q5f}
+# Quantos funcionários recebem acima da média e acima da mediana
+acima_media <- sum(salario > media_salario)
+acima_mediana <- sum(salario > mediana_salario)
+
+# Distância de cada quartil à mediana (indicador de assimetria)
+distancia_q1_mediana <- mediana_salario - quantile(salario, 0.25)
+distancia_q3_mediana <- quantile(salario, 0.75) - mediana_salario
+
+resumo_posicao <- data.frame(
+  Media = media_salario,
+  Mediana = mediana_salario,
+  Acima_da_media = acima_media,
+  Mediana_menos_Q1 = as.numeric(distancia_q1_mediana),
+  Q3_menos_mediana = as.numeric(distancia_q3_mediana)
+)
+
+exibir_tabela_q34(
+  resumo_posicao,
+  caption = "Média, mediana e indícios de assimetria dos salários",
+  digits = 4,
+  booktabs = TRUE,
+  col.names = c(
+    "Média", "Mediana", "\\shortstack{Funcionários\\\\acima da média}",
+    "\\shortstack{Mediana\\\\$-$ Q1}", "\\shortstack{Q3\\\\$-$ Mediana}"
+  ),
+  escape = FALSE,
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+**Discussão:** A média (11,12) é maior que a mediana (10,165), com diferença de cerca de 0,96 salário mínimo. Além disso, a distância entre Q3 e a mediana (3,895) é maior que a distância entre a mediana e Q1 (2,6125), e o maior salário (23,30) fica bem afastado dos demais. Esses resultados indicam uma **assimetria positiva** (à direita), também visível no histograma e no boxplot da Questão 4: há poucos salários altos que "puxam" a média para cima. Como consequência, apenas 15 dos 36 funcionários (41,7%) recebem acima da média, ou seja, a maioria ganha menos que o salário médio.
+
+Como a média é sensível a valores extremos e a mediana não é, **a mediana representa melhor o salário típico** desses funcionários: metade recebe até 10,165 salários mínimos e metade recebe mais do que isso. Ainda assim, a diferença entre as duas medidas é moderada (menos de 1 salário mínimo), de modo que a média não é uma medida enganosa neste caso, e continua útil, por exemplo, para calcular a folha salarial total ($36 \times 11,12 \approx 400,4$ salários mínimos). O mais adequado é apresentar as duas medidas em conjunto, acompanhadas dos quartis, para descrever o centro e a forma da distribuição.
+
+# Observações sobre os procedimentos utilizados na Questão 5
+
+Foram utilizadas funções do R base apresentadas em aula: `mean()`, `median()`, `sort()`, `table()`, `max()`, `min()`, `sum()`, `length()` e `weighted.mean()`. Como recursos complementares, identificados para transparência:
+
+- `quantile(..., type = 7)`: calcula quartis e percentis por interpolação linear, com conferência manual pela fórmula da posição $h = (n-1)p + 1$;
+- `floor()`: obtém a parte inteira da posição do quantil na conferência manual;
+- `tapply()` e `cut()`: calculam a média real dos salários dentro de cada classe da Questão 3, para explicar o erro de agrupamento;
+- `exibir_tabela_q34()`: função de apresentação de tabelas definida nas Questões 3 e 4.

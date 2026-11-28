@@ -15,7 +15,14 @@ library(readxl)
 ## a) Importe o arquivo, apresente o comando utilizado e exiba as seis primeiras observações.
 
 ```{R}
-dados <- read_excel("Dados/TabelaBussabMorettin.xlsx")
+# A planilha tem 6 linhas de título/descrição/cabeçalho antes dos dados
+# e uma linha de fonte no fim; '-' (filhos de solteiros) vira NA
+dados <- read_excel("Dados/TabelaBussabMorettin.xlsx",
+                    sheet = "Tabela original",
+                    skip = 6,
+                    col_names = FALSE,
+                    n_max = 36,
+                    na = "-")
 dados[c(1,2,3,4,5,6),]
 ```
 
@@ -51,7 +58,7 @@ str(dados)
 # Conversão das variáveis qualitativas para fator
 dados$estado_civil <- factor(dados$estado_civil)
 dados$grau_instrucao <- factor(dados$grau_instrucao, 
-                               levels = c("ensino fundamental", "ensino médio", "superior"), 
+                               levels = c("fundamental", "médio", "superior"), 
                                ordered = TRUE)
 dados$regiao <- factor(dados$regiao)
 
@@ -146,7 +153,7 @@ cat("Mínimo:", min_sal, "| Máximo:", max_sal, "| Amplitude Total:", amp_total)
 ## b) Construa distribuição agrupada em classes e justifique o número de classes e a amplitude escolhidos.
 
 ```{r q3-b}
-# Regra de Sturges como referência: 1 + 3.322 * log10(36) ≈ 6.17 -> 5 ou 6 classes
+# Regra de Sturges como referência: 1 + 3.322 * log10(36) aprox. 6.17 -> 5 ou 6 classes
 # Exemplo com 5 classes de amplitude 4 (de 4 a 24)
 quebras <- seq(4, 24, by = 4)
 classes_sal <- cut(dados$salario, breaks = quebras, right = FALSE)
@@ -294,7 +301,9 @@ media_agrupada
 
 ## e) Compare a média ponderada agrupada à média dos dados originais e explique possíveis diferenças.
 
-\`\`\`{r q5-e} cat("Média Original:", round(media_sal, 4), "\| Média Agrupada:", round(media_agrupada, 4),
+```{r q5-e}
+cat("Média Original:", round(media_sal, 4), "| Média Agrupada:", round(media_agrupada, 4), "\n")
+```
 
 - **Explicação:** A pequena diferença ocorre porque o cálculo agrupado substitui os valores individuais exatos pelo ponto médio de cada intervalo, introduzindo um leve erro de agrupamento.
 
@@ -406,8 +415,7 @@ legend("topleft", legend = "Cercas do critério 1,5×IIQ",
 
 ## a) Calcule o escore Z de cada salário, usando média e desvio-padrão amostral.
 
-```{r q7 - b}
-{r q7-a}
+```{r q7-a}
 z_sal <- (dados$salario - media_sal) / dp_sal
 round(z_sal, 2)
 ```
@@ -417,7 +425,6 @@ round(z_sal, 2)
 ```{r q7-b}
 dados$escore_z <- z_sal
 head(dados[, c("id", "salario", "escore_z")])
-Use o código com cuidado.
 ```
 
 ## c) Identifique os funcionários com maior e menor Z.
@@ -425,7 +432,6 @@ Use o código com cuidado.
 ```{r q7-c}
 dados[which.max(dados$escore_z), c("id", "salario", "escore_z")]
 dados[which.min(dados$escore_z), c("id", "salario", "escore_z")]
-Use o código com cuidado.
 ```
 
 ## d) Conte quantos funcionários têm Z \> 1 e Z \< -1.
@@ -436,7 +442,6 @@ abaixo_menos_1 <- sum(dados$escore_z < -1)
 
 cat("Funcionários com Z > 1:", acima_1, "\n")
 cat("Funcionários com Z < -1:", abaixo_menos_1, "\n")
-Use o código com cuidado.
 ```
 
 ## e) Interprete os valores positivos, negativos e nulos.
@@ -451,7 +456,6 @@ Use o código com cuidado.
 medias_gi <- tapply(dados$salario, dados$grau_instrucao, mean)
 medianas_gi <- tapply(dados$salario, dados$grau_instrucao, median)
 dps_gi <- tapply(dados$salario, dados$grau_instrucao, sd)
-Use o código com cuidado.
 ```
 
 ## b) Organize os resultados em tabela comparativa.
@@ -464,7 +468,6 @@ tabela_q8 <- data.frame(
   Desvio_Padrao = round(as.numeric(dps_gi), 2)
 )
 tabela_q8
-Use o código com cuidado.
 ```
 
 ## c) Identifique o grupo com maior média e aquele com maior dispersão absoluta.
@@ -472,7 +475,6 @@ Use o código com cuidado.
 ```{r q8-c}
 cat("Maior média:", tabela_q8$Grau_Instrucao[which.max(tabela_q8$Media)], "\n")
 cat("Maior dispersão absoluta (Desvio-Padrão):", tabela_q8$Grau_Instrucao[which.max(tabela_q8$Desvio_Padrao)], "\n")
-Use o código com cuidado.
 ```
 
 ## d) Compare as medidas e os boxplots da Questão 4.

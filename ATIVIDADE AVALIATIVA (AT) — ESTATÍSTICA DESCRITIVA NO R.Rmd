@@ -306,49 +306,101 @@ media_agrupada
 
 # Questão 6
 
+Nesta questão, analisamos a dispersão dos salários por meio da amplitude, da variância e do desvio-padrão amostrais e do coeficiente de variação; em seguida, obtemos o intervalo interquartílico, aplicamos o critério de 1,5×IIQ para identificar possíveis outliers e comparamos o resultado com o boxplot da Questão 4. As funções do R utilizadas são `var()`, `sd()`, `quantile()`, `IQR()` e `boxplot()`.
+
 ## a) Para Salário, calcule amplitude, variância amostral, desvio-padrão amostral e coeficiente de variação.
 
-```{R}
+A amplitude total, $A = X_{\max} - X_{\min}$, foi obtida na Questão 3(a). A variância e o desvio-padrão amostrais são definidos por
+
+\[
+s^2 = \frac{\sum_{i=1}^{n}(x_i - \bar{x})^2}{n-1}, \qquad s = \sqrt{s^2},
+\]
+
+e o coeficiente de variação, que expressa a dispersão em relação à média, por
+
+\[
+CV = \frac{s}{\bar{x}}\times 100.
+\]
+
+No R, as funções `var()` e `sd()` empregam o divisor $n-1$ e fornecem, portanto, as versões amostrais dessas medidas.
+
+```{r q6-a}
 var_sal <- var(dados$salario)
 dp_sal <- sd(dados$salario)
 cv_sal <- (dp_sal / media_sal) * 100
 
 cat("Amplitude:", amp_total, "\n")
-cat("Variância Amostral:", round(var_sal, 4), "\n")
-cat("Desvio-Padrão Amostral:", round(dp_sal, 4), "\n")
-cat("Coeficiente de Variação (%):", round(cv_sal, 2), "%\n")
-
+cat("Variância amostral:", round(var_sal, 4), "\n")
+cat("Desvio-padrão amostral:", round(dp_sal, 4), "\n")
+cat("Coeficiente de variação:", round(cv_sal, 2), "%\n")
 ```
+
+**Interpretação:** A amplitude total é de 19,30 salários mínimos (o menor salário é 4,00 e o maior, 23,30, conforme a Questão 3a). A variância amostral é de 21,04 (em salários mínimos ao quadrado) e o desvio-padrão amostral é de 4,59 salários mínimos: tipicamente, os salários se afastam da média de 11,12 SM (Questão 5a) em cerca de 4,59 SM. O coeficiente de variação, 41,25%, indica que o desvio-padrão corresponde a mais de 40% da média — um indício claro de heterogeneidade salarial, pois valores de CV acima de 30% costumam ser considerados elevados.
 
 ## b) Calcule o intervalo interquartílico.
 
+O intervalo interquartílico mede a amplitude dos 50% centrais da distribuição:
+
+\[
+IIQ = Q_3 - Q_1.
+\]
+
+Os quartis são obtidos com `quantile()` (mesmo método type = 7 da Questão 5b) e o IIQ, diretamente com `IQR()`.
+
 ```{r q6-b}
+q1 <- quantile(dados$salario, 0.25)
+q3 <- quantile(dados$salario, 0.75)
 iiq_sal <- IQR(dados$salario)
-iiq_sal
+
+cat("Q1:", q1, "| Q3:", q3, "\n")
+cat("Intervalo interquartílico:", round(iiq_sal, 4), "\n")
 ```
+
+**Interpretação:** O primeiro quartil é 7,5525 e o terceiro é 14,06, de modo que o intervalo interquartílico vale 6,5075, aproximadamente 6,51 salários mínimos. Isso significa que a metade central dos funcionários recebe salários dentro de uma faixa de apenas 6,51 SM — bem menor que a amplitude total de 19,30 SM, que é inflacionada pelos valores extremos da distribuição.
 
 ## c) Identifique possíveis outliers pelo critério de 1,5 vez o intervalo interquartílico.
 
-```{r q6-c}
-q1 <- quantile(dados$salario, 0.25)
-q3 <- quantile(dados$salario, 0.75)
+Pelo critério de 1,5×IIQ, são considerados possíveis outliers as observações situadas fora dos limites ("cercas")
 
+\[
+LI = Q_1 - 1,5\times IIQ \qquad \text{e} \qquad LS = Q_3 + 1,5\times IIQ.
+\]
+
+```{r q6-c}
 lim_inf <- q1 - 1.5 * iiq_sal
 lim_sup <- q3 + 1.5 * iiq_sal
 
 outliers <- dados$salario[dados$salario < lim_inf | dados$salario > lim_sup]
 
-cat("Limite Inferior:", lim_inf, "| Limite Superior:", lim_sup, "\n")
-cat("Outliers encontrados:", ifelse(length(outliers) == 0, "Nenhum", outliers))
+cat("Limite inferior:", round(lim_inf, 4), "| Limite superior:", round(lim_sup, 4), "\n")
+cat("Outliers encontrados:", ifelse(length(outliers) == 0, "Nenhum", outliers), "\n")
 ```
+
+**Interpretação:** Os limites calculados são -2,2087 e 23,8212 salários mínimos. Como o menor salário observado (4,00) é maior que o limite inferior e o maior (23,30) é menor que o limite superior, nenhum salário é classificado como outlier pelo critério de 1,5×IIQ. A observação mais próxima de uma cerca é o maior salário (23,30, funcionário de nº 36), que fica a apenas 0,52 SM do limite superior.
 
 ## d) Compare com o boxplot da Questão 4.
 
-(Comente se os pontos plotados além das cercas/hastes no boxplot da Questão 4d coincidem exatamente com o resultado numérico do item 6c).
+Reproduzimos abaixo o boxplot da Questão 4(d), acrescentando as cercas calculadas no item 6(c). Como não há outliers, os bigodes do boxplot terminam exatamente nos valores extremos da amostra.
+
+```{r q6-d}
+boxplot(dados$salario,
+        ylim = c(-4, 26),
+        main = "Boxplot de Salário e cercas do critério 1,5×IIQ",
+        ylab = "Salário (em salários mínimos)",
+        col = "gold")
+
+abline(h = c(lim_inf, lim_sup), col = "red", lty = 2, lwd = 2)
+legend("topleft", legend = "Cercas do critério 1,5×IIQ",
+       col = "red", lty = 2, lwd = 2, bty = "n", cex = 0.8, inset = 0.02)
+```
+
+**Interpretação:** O boxplot da Questão 4(d) não exibe nenhum ponto isolado além das cercas — exatamente o resultado numérico do item 6(c). Como não há outliers, os bigodes terminam nos próprios valores extremos da amostra, 4,00 e 23,30 SM, ambos dentro dos limites calculados (-2,21 e 23,82; linhas tracejadas vermelhas).
 
 ## e) Interprete a variabilidade salarial.
 
-(Avalie o Coeficiente de Variação: valores acima de 30% geralmente indicam dispersão alta/heterogeneidade nos salários da empresa).
+**Interpretação:** O conjunto salarial apresenta dispersão elevada. O coeficiente de variação de 41,25% está bem acima do referencial usual de 30% para alta heterogeneidade: o desvio-padrão (4,59 SM) equivale a mais de 40% da média (11,12 SM). A amplitude total de 19,30 SM indica que o maior salário (23,30) é quase seis vezes o menor (4,00). O IIQ de 6,51 SM mostra que a heterogeneidade não decorre de valores atípicos — que não existem pelo critério de 1,5×IIQ —, mas da própria distribuição: mesmo os 50% centrais dos funcionários espalham-se entre 7,55 e 14,06 SM. Além disso, como a média (11,12) excede a mediana (10,165), a distribuição é assimétrica à direita, com cauda superior mais longa, o que também aparece no boxplot da Questão 4 (a parte superior do gráfico é mais alongada). Em síntese, a Companhia MB possui uma folha de pagamento heterogênea: sem outliers formais, porém com diferenças salariais substantivas entre os funcionários.
+
+---
 
 # Questão 7
 

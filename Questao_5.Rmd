@@ -127,13 +127,16 @@ exibir_tabela_q34(
 
 ```{r q5b-metodos}
 # Comparação com outros métodos de cálculo disponíveis em quantile()
+quantis_type7 <- quantile(salario, probs = probabilidades, type = 7)
+quantis_type6 <- quantile(salario, probs = probabilidades, type = 6)
+quantis_type2 <- quantile(salario, probs = probabilidades, type = 2)
+
 comparacao_metodos <- data.frame(
   Metodo = c("type = 7 (padrão do R)", "type = 6", "type = 2"),
-  P10 = c(quantile(salario, 0.10, type = 7), quantile(salario, 0.10, type = 6), quantile(salario, 0.10, type = 2)),
-  Q1 = c(quantile(salario, 0.25, type = 7), quantile(salario, 0.25, type = 6), quantile(salario, 0.25, type = 2)),
-  Q3 = c(quantile(salario, 0.75, type = 7), quantile(salario, 0.75, type = 6), quantile(salario, 0.75, type = 2)),
-  P90 = c(quantile(salario, 0.90, type = 7), quantile(salario, 0.90, type = 6), quantile(salario, 0.90, type = 2))
+  rbind(quantis_type7, quantis_type6, quantis_type2),
+  row.names = NULL
 )
+names(comparacao_metodos) <- c("Metodo", "P10", "Q1", "Q3", "P90")
 
 exibir_tabela_q34(
   comparacao_metodos,
@@ -220,7 +223,7 @@ media_agrupada
 weighted.mean(ponto_medio, frequencia_absoluta)
 ```
 
-**Interpretação:** A soma dos produtos $x_i^* f_i$ é 403, e o total de funcionários é 36. Assim, a média calculada a partir da distribuição agrupada é $403/36 \approx 11,19$ salários mínimos. A função `weighted.mean()` confirma o resultado obtido pela fórmula.
+**Interpretação:** A soma dos produtos $x_i^* f_i$ é 403, e o total de funcionários é 36. Assim, a média calculada a partir da distribuição agrupada é $403/36 \approx 11{,}19$ salários mínimos. A função `weighted.mean()` confirma o resultado obtido pela fórmula.
 
 ## 5(e) Comparação entre a média agrupada e a média dos dados originais
 
@@ -306,7 +309,7 @@ exibir_tabela_q34(
 
 **Discussão:** A média (11,12) é maior que a mediana (10,165), com diferença de cerca de 0,96 salário mínimo. Além disso, a distância entre Q3 e a mediana (3,895) é maior que a distância entre a mediana e Q1 (2,6125), e o maior salário (23,30) fica bem afastado dos demais. Esses resultados indicam uma **assimetria positiva** (à direita), também visível no histograma e no boxplot da Questão 4: há poucos salários altos que "puxam" a média para cima. Como consequência, apenas 15 dos 36 funcionários (41,7%) recebem acima da média, ou seja, a maioria ganha menos que o salário médio.
 
-Como a média é sensível a valores extremos e a mediana não é, **a mediana representa melhor o salário típico** desses funcionários: metade recebe até 10,165 salários mínimos e metade recebe mais do que isso. Ainda assim, a diferença entre as duas medidas é moderada (menos de 1 salário mínimo), de modo que a média não é uma medida enganosa neste caso, e continua útil, por exemplo, para calcular a folha salarial total ($36 \times 11,12 \approx 400,4$ salários mínimos). O mais adequado é apresentar as duas medidas em conjunto, acompanhadas dos quartis, para descrever o centro e a forma da distribuição.
+Como a média é sensível a valores extremos e a mediana não é, **a mediana representa melhor o salário típico** desses funcionários: metade recebe até 10,165 salários mínimos e metade recebe mais do que isso. Ainda assim, a diferença entre as duas medidas é moderada (menos de 1 salário mínimo), de modo que a média não é uma medida enganosa neste caso, e continua útil, por exemplo, para calcular a folha salarial total ($36 \times 11{,}12 \approx 400{,}4$ salários mínimos). O mais adequado é apresentar as duas medidas em conjunto, acompanhadas dos quartis, para descrever o centro e a forma da distribuição.
 
 # Observações sobre os procedimentos utilizados na Questão 5
 

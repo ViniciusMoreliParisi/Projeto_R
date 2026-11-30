@@ -1,0 +1,65 @@
+---
+title: "Questão 5 — Medidas de posição dos salários"
+subtitle: "Atividade Avaliativa — Estatística Descritiva no R"
+author: "Caio Lucas, Emanuel Henrique, Fabio Morais, Haniel Gomes, Rafael Braun, Vinícius Moreli"
+date: "28/11/2026"
+output:
+  pdf_document:
+    latex_engine: xelatex
+geometry: margin=2.5cm
+lang: pt-BR
+header-includes:
+  - \usepackage{booktabs}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# Preparação dos dados
+
+A base é lida do arquivo `dados-bussab.txt` (Tabela 2.1 de Bussab e Morettin). As categorias de grau de instrução são renomeadas para *fundamental*, *médio* e *superior*, como nas Questões 3 e 4.
+
+```{r preparacao}
+dados_brutos <- read.table("../Dados/dados-bussab.txt")
+
+funcionarios <- data.frame(
+  id = dados_brutos$V1,
+  estado_civil = dados_brutos$V2,
+  grau_instrucao = factor(
+    c("1oGrau" = "fundamental", "2oGrau" = "médio", "Superior" = "superior")[dados_brutos$V3],
+    levels = c("fundamental", "médio", "superior")
+  ),
+  n_filhos = dados_brutos$V4,
+  salario = dados_brutos$V5,
+  idade_anos = dados_brutos$V6,
+  idade_meses = dados_brutos$V7,
+  regiao = dados_brutos$V8
+)
+
+head(funcionarios)
+```
+
+```{r questao-3-oculta, include=FALSE}
+# Executa as Questões 3 e 4 sem exibi-las, apenas para criar a tabela de
+# classes (limites, pontos médios e frequências) usada no item 5(d).
+codigo_q34 <- knitr::purl("../Questoes_3_e_4_integracao.Rmd",
+                          output = tempfile(fileext = ".R"),
+                          quiet = TRUE, documentation = 0)
+source(codigo_q34, local = knitr::knit_global(), encoding = "UTF-8")
+```
+
+A tabela de classes da Questão 3, usada no item 5(d), é a seguinte:
+
+```{r tabela-q3, echo=FALSE}
+exibir_tabela_q34(
+  tabela_salarios,
+  caption = "Distribuição de frequências dos salários (Questão 3)",
+  digits = 2,
+  booktabs = TRUE,
+  format.args = list(decimal.mark = ",", big.mark = ".")
+)
+```
+
+```{r questao-5, child="../Questao_5.Rmd"}
+```

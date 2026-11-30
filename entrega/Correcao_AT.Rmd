@@ -1,0 +1,108 @@
+---
+title: "Correção da Atividade Avaliativa — Estatística Descritiva no R"
+subtitle: "Parecer sobre o relatório entregue pelo grupo"
+date: "30 de novembro de 2026"
+lang: pt-BR
+output:
+  pdf_document:
+    number_sections: false
+geometry: margin=2.5cm
+fontsize: 11pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{array}
+---
+
+# Nota estimada: 8,3 / 10
+
+A correção foi feita a partir do arquivo `AT_Estatistica_Descritiva.Rmd`. O relatório foi executado (knit) sem nenhum erro, e os números citados nos textos foram conferidos contra as saídas do R.
+
+# Nota por questão
+
+| Questão | Valor | Nota | Resumo |
+|:--:|:--:|:--:|:------------------------------------------|
+| 1 | 1,0 | 0,85 | Importação e conversões muito bem feitas; problemas de redação e formatação |
+| 2 | 1,5 | 1,30 | Tabelas corretas; interpretação do item (e) sem título e com uma aproximação imprecisa |
+| 3 | 1,5 | 0,95 | Cálculos certos, mas justificativa indecisa e nenhuma interpretação |
+| 4 | 1,5 | 1,35 | Gráficos adequados e bem interpretados; pequena imprecisão no boxplot |
+| 5 | 1,5 | 1,00 | Cálculos certos, mas os itens (c), (d) e (e) quase sem interpretação |
+| 6 | 1,0 | 1,00 | Excelente |
+| 7 | 1,0 | 0,95 | Correta e bem explicada |
+| 8 | 1,0 | 0,95 | Muito boa; números do CV aparecem sem o comando que os calcula |
+| **Total** | **10,0** | **8,35** | |
+
+# Comentários da professora
+
+## Questão 1
+
+A importação com `readLines()` e `strsplit()` foi bem pensada. Recodificar como `NA` o número de filhos dos solteiros, seguindo a Tabela 2.1, mostra senso crítico. Problemas:
+
+- As explicações estão escritas como títulos `###`. No PDF, parágrafos inteiros aparecem em letra grande e negrito.
+- Na linha 155, `###Após` está sem espaço, e os caracteres `###` aparecem literalmente no texto.
+- Erros de digitação: "trás" (o certo é "traz"), "permtir", "que compõe" ("compõem"), "carater" e "e, em seguida, e o comando print".
+- O texto do item (d) cita `as.ordered()`, mas o código usa `factor(..., ordered = TRUE)`.
+
+## Questão 2
+
+As tabelas estão corretas, e o comentário sobre frequência acumulada (só faz sentido com variável ordinal ou quantitativa) está muito bom. Problemas:
+
+- Falta o título "e)". A interpretação aparece solta, em negrito.
+- "1/3 cada" para as regiões é impreciso: os valores são 30,6%, 33,3% e 36,1%, e a moda calculada no item (c) é "outra".
+- No item (b), o texto fala em "transformando as variáveis contínuas em porcentagens", mas as variáveis são qualitativas.
+
+## Questão 3 — a que mais perde pontos
+
+- **Justificativa indecisa:** o texto diz "optou-se por 5 (ou 6) classes". A regra de Sturges indicou 6 e foram usadas 5, sem explicar por quê.
+- **Rascunho no código:** o comentário "# Exemplo com 5 classes" parece rascunho de modelo.
+- **Saída poluída:** o comando imprime os 36 fatores de `classes_sal`, o que não acrescenta nada.
+- **Sem interpretação:** os itens (a) a (d) não têm nenhuma interpretação. O item (d) só mostra "61,11%" e não comenta o valor.
+- **Limites não explícitos:** a tabela do item (c) não tem colunas separadas para os limites inferior e superior.
+
+## Questão 4
+
+Boas interpretações, com as afirmações conferidas: 61% nas duas primeiras classes, um único funcionário entre 20 e 24 SM, e funcionário do fundamental (13,85) ganhando mais que um do superior (10,53). Ressalvas no item (d):
+
+- O texto diz que a mediana está "próxima do centro da caixa". Não está: a distância até Q1 é 2,61 e até Q3 é 3,90, o que, aliás, reforça a assimetria que o próprio grupo aponta.
+- O `boxplot()` usa as dobradiças de Tukey (7,515 e 14,27), não os quartis `type = 7` (7,55 e 14,06) citados no texto.
+
+## Questão 5
+
+- **Itens (a), (b) e (f):** médias, quantis e o método (`type = 7`) estão corretos.
+- **Itens (c) e (d):** só têm o número, sem nenhuma frase de interpretação. O ponto médio dos extremos (13,65) merecia um comentário, porque fica bem acima da média e da mediana.
+- **Item (e):** "pequena diferença" é genérico. Não diz qual média é maior (agrupada 11,22 contra 11,12) nem por quê.
+- **Item (f):** correto, mas superficial. Não usa quartis nem assimetria para sustentar a conclusão.
+
+## Questão 6
+
+É o padrão esperado em todas as questões: fórmula, código, saída e interpretação numérica correta (CV de 41,25%, IIQ de 6,51, cercas em -2,21 e 23,82). A sobreposição das cercas no boxplot do item (d) é um ótimo recurso.
+
+## Questão 7
+
+- **Itens (a) a (c) e (e):** corretos e bem explicados. Conferido: 7 funcionários com Z > 1 e 5 com Z < -1.
+- **Item (d):** "há mais funcionários acima do que abaixo" só repete os números. Poderia ligar isso à assimetria à direita já identificada.
+
+## Questão 8
+
+Muito boa; a conclusão é madura e não infere causalidade.
+
+- **CVs sem comando:** os coeficientes de variação por grupo (37,7%, 32,2% e 27,3%) estão corretos, mas aparecem só no texto, sem o comando que os calcula. O enunciado penaliza "resultados sem comandos".
+- **Tamanho da conclusão:** o item (e) tem 4 parágrafos e pode passar do limite de 10 a 15 linhas.
+
+## Organização geral
+
+A capa e o sumário estão bem feitos. O relatório é desigual: as Questões 6 a 8 estão em nível de nota máxima, enquanto as Questões 1 a 5 parecem escritas por outra mão, com menos cuidado.
+
+# Aviso importante para o grupo
+
+As Questões 3 e 5 do relatório são os **rascunhos antigos** do Rmd principal. As versões completas que estão no repositório não foram integradas:
+
+- `Questoes_3_e_4_integracao.Rmd`, do Haniel, usa 6 classes de amplitude 3,5, com justificativa e interpretação em todos os itens.
+- `Questao_5.Rmd`, do Fabio, tem interpretação em todos os itens, conferência manual dos quantis e explicação do erro de agrupamento.
+
+Esses dois arquivos usam outros nomes de variáveis (`funcionarios`, `salario`). Por isso, não basta colar o texto deles no Rmd principal, que usa `` dados$`Número de salários` ``; o código precisa ser adaptado. Se fossem integrados, as Questões 3 e 5 subiriam para perto da nota cheia, e a nota estimada ficaria em torno de **9,3 a 9,5**.
+
+## O que fazer, do mais rápido ao mais trabalhoso
+
+1. Corrigir os parágrafos escritos como `###`, o `###Após` e os erros de digitação. São uns 10 minutos e melhoram a apresentação.
+2. Adicionar interpretações curtas nas Questões 3 e 5, ou adaptar as versões completas aos nomes de variáveis do Rmd principal.
+3. Calcular os CVs da Questão 8 num chunk e ajustar as frases da Questão 4(d).

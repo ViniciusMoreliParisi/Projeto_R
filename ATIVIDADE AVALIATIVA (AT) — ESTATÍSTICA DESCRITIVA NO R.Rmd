@@ -142,150 +142,57 @@ cbind(Absoluta = tab_nf_abs, Relativa = round(tab_nf_rel, 4))
 
 # Questão 3
 
-```{r q3-variaveis}
-salario <- dados$`Número de salários`
-grau_instrucao <- dados$`Grau de instrução`
-estado_civil <- dados$`Estado Civil`
-```
-
 ## a) Para Salário (em salários mínimos), determine mínimo, máximo e amplitude total.
 
 ```{r q3-a}
-min_sal <- min(salario)
-max_sal <- max(salario)
+min_sal <- min(dados$salario)
+max_sal <- max(dados$salario)
 amp_total <- max_sal - min_sal
 
-cat("Mínimo:", min_sal,
-    "| Máximo:", max_sal,
-    "| Amplitude total:", amp_total)
+cat("Mínimo:", min_sal, "| Máximo:", max_sal, "| Amplitude Total:", amp_total)
 ```
-
-A amplitude total corresponde à diferença entre o maior e o menor salário observado. Assim, ela indica a extensão dos valores salariais no conjunto de funcionários.
 
 ## b) Construa distribuição agrupada em classes e justifique o número de classes e a amplitude escolhidos.
 
-Para definir o número de classes, utilizamos a regra de Sturges como referência:
-
-\[
-k = 1 + 3,322\log_{10}(n)
-\]
-
-Como temos 36 funcionários, o resultado é aproximadamente 6,17. Adotamos seis classes. A amplitude total é dividida pelo número de classes, resultando em aproximadamente 3,22. Para facilitar a leitura, adotamos uma amplitude de classe de 3,5 salários mínimos.
-
 ```{r q3-b}
-# Número de classes pela regra de Sturges
-numero_classes <- round(1 + 3.322 * log10(length(salario)))
-
-# Amplitude teórica e amplitude adotada
-amplitude_calculada <- amp_total / numero_classes
-largura_classe <- 3.5
-
-# Limites das classes
-limites_classes <- seq(
-  from = min_sal,
-  by = largura_classe,
-  length.out = numero_classes + 1
-)
-
-# Rótulos dos intervalos
-rotulos_classes <- c(
-  "[4,0; 7,5)",
-  "[7,5; 11,0)",
-  "[11,0; 14,5)",
-  "[14,5; 18,0)",
-  "[18,0; 21,5)",
-  "[21,5; 25,0]"
-)
-
-# Tabela com a identificação das classes
-tabela_intervalos <- data.frame(
-  Classe = 1:numero_classes,
-  Intervalo = rotulos_classes,
-  Limite_inferior = limites_classes[-length(limites_classes)],
-  Limite_superior = limites_classes[-1]
-)
-
-knitr::kable(
-  tabela_intervalos,
-  caption = "Intervalos da distribuição dos salários",
-  digits = 1,
-  align = "c"
-)
+# Regra de Sturges como referência: 1 + 3.322 * log10(36) aprox. 6.17 -> 5 ou 6 classes
+# Exemplo com 5 classes de amplitude 4 (de 4 a 24)
+quebras <- seq(4, 24, by = 4)
+classes_sal <- cut(dados$salario, breaks = quebras, right = FALSE)
 ```
 
-A distribuição foi organizada em seis classes, conforme a aproximação indicada pela regra de Sturges. Embora a amplitude teórica seja aproximadamente 3,22, adotamos 3,5 salários mínimos para facilitar a construção e a interpretação dos intervalos. O último limite foi estabelecido em 25,0, abrangendo o maior salário observado, de 23,30 salários mínimos.
+- **Justificativa:** Utilizando a regra de Sturges ($k \approx 1 + 3,322 \log_{10}(36) \approx 6$), optou-se por 5 (ou 6) classes de amplitude igual a 4 salários mínimos para cobrir toda a amplitude total de forma simétrica e fácil de interpretar.
 
 ## c) Apresente limites, pontos médios, frequências absolutas, relativas e acumuladas.
 
-A função `cut()` foi utilizada para classificar cada salário no intervalo correspondente. Esse é um recurso complementar aos exemplos do material de aula, necessário para distribuir automaticamente as observações entre as classes. As frequências são calculadas com `table()`, `prop.table()` e `cumsum()`, funções trabalhadas em sala.
-
 ```{r q3-c}
-# Classificando os salários nas classes definidas anteriormente
-classes_sal <- cut(
-  salario,
-  breaks = limites_classes,
-  right = FALSE,
-  include.lowest = TRUE,
-  labels = rotulos_classes
+freq_abs_c <- table(classes_sal)
+freq_rel_c <- prop.table(freq_abs_c)
+pontos_medios <- (quebras[-length(quebras)] + quebras[-1]) / 2
+
+tabela_classes <- data.frame(
+  Classe = names(freq_abs_c),
+  Ponto_Medio = pontos_medios,
+  Freq_Abs = as.numeric(freq_abs_c),
+  Freq_Rel_Pct = round(as.numeric(freq_rel_c) * 100, 2),
+  Freq_Acum_Abs = cumsum(as.numeric(freq_abs_c)),
+  Freq_Acum_Pct = round(cumsum(as.numeric(freq_rel_c)) * 100, 2)
 )
-
-# Frequências absoluta e relativa
-freq_abs <- as.vector(table(classes_sal))
-freq_rel <- freq_abs / sum(freq_abs)
-
-# Limites e pontos médios das classes
-limite_inferior <- limites_classes[-length(limites_classes)]
-limite_superior <- limites_classes[-1]
-pontos_medios <- (limite_inferior + limite_superior) / 2
-
-# Tabela de frequências
-tabela_frequencias <- data.frame(
-  Classe = 1:numero_classes,
-  Intervalo = rotulos_classes,
-  Limite_inferior = limite_inferior,
-  Limite_superior = limite_superior,
-  Ponto_medio = pontos_medios,
-  Freq_abs = freq_abs,
-  Freq_rel_pct = round(freq_rel * 100, 2),
-  Freq_acum_abs = cumsum(freq_abs),
-  Freq_acum_pct = round(cumsum(freq_rel) * 100, 2)
-)
-
-knitr::kable(
-  tabela_frequencias,
-  caption = "Distribuição de frequências dos salários",
-  digits = 2,
-  col.names = c(
-    "Classe", "Intervalo", "Limite inferior", "Limite superior",
-    "Ponto médio", "Frequência absoluta", "Frequência relativa (%)",
-    "Frequência acumulada", "Frequência relativa acumulada (%)"
-  ),
-  align = "c"
-)
+tabela_classes
 ```
-
-A tabela mostra que a segunda classe, de 7,5 a 11,0 salários mínimos, apresenta a maior frequência, com 11 funcionários (30,56%). As duas primeiras classes concentram 20 funcionários, correspondendo a 55,56% do total. A frequência acumulada permite observar que 75% dos funcionários recebem menos de 14,5 salários mínimos.
 
 ## d) Determine a proporção de funcionários nas duas primeiras classes.
 
 ```{r q3-d}
-funcionarios_duas_classes <- sum(freq_abs[1:2])
-proporcao_duas_classes <- funcionarios_duas_classes / sum(freq_abs)
-
-cat(
-  "Funcionários nas duas primeiras classes:", funcionarios_duas_classes,
-  "| Proporção:", round(proporcao_duas_classes, 4),
-  "| Porcentagem:", round(proporcao_duas_classes * 100, 2), "%"
-)
+prop_duas_primeiras <- sum(freq_rel_c[1:2])
+cat("Proporção nas duas primeiras classes:", round(prop_duas_primeiras, 4), 
+    "ou", round(prop_duas_primeiras * 100, 2), "%")
 ```
-
-As duas primeiras classes reúnem 20 dos 36 funcionários, o que representa aproximadamente 55,56% do total. Portanto, mais da metade dos funcionários recebe menos de 11 salários mínimos.
 
 ## e) Explique as informações preservadas e perdidas pelo agrupamento.
 
-O agrupamento preserva uma visão geral da distribuição salarial, permitindo identificar as faixas com maior concentração de funcionários e comparar as frequências das classes. Também facilita a construção e a interpretação de gráficos, como o histograma.
-
-Por outro lado, o agrupamento elimina o detalhe dos valores individuais: não é possível identificar, pela tabela agrupada, o salário exato de cada funcionário nem as diferenças entre salários pertencentes à mesma classe. Para análises que exigem os valores individuais, é necessário consultar os dados originais.
+- **Preservadas:** A visão geral da distribuição, concentração dos dados, assimetria e faixas predominantes.
+- **Perdidas:** Os valores exatos de cada funcionário individualmente (assume-se que os dados se distribuem uniformemente ou se concentram no ponto médio da classe).
 
 ------------------------------------------------------------------------
 
@@ -293,112 +200,61 @@ Por outro lado, o agrupamento elimina o detalhe dos valores individuais: não é
 
 ## a) Gráfico de barras para Grau de instrução.
 
-```{r q4-a, fig.width=7, fig.height=5}
-# Frequências por grau de instrução
-freq_grau <- table(grau_instrucao)
-
-barplot(
-  freq_grau,
-  names.arg = names(freq_grau),
-  main = "Distribuição dos Funcionários por Grau de Instrução",
-  xlab = "Grau de instrução",
-  ylab = "Frequência absoluta",
-  col = "steelblue"
-)
+```{r q4-a}
+barplot(tab_gi_abs, 
+        main = "Distribuição por Grau de Instrução",
+        xlab = "Grau de Instrução", 
+        ylab = "Frequência Absoluta",
+        col = "steelblue")
 ```
-
-O gráfico apresenta a quantidade de funcionários em cada categoria de escolaridade. O grupo com ensino médio é o mais frequente, com 18 funcionários (50%); em seguida aparecem o ensino fundamental, com 12 (33,33%), e o ensino superior, com 6 (16,67%).
 
 ## b) Gráfico de setores para Estado civil.
 
-```{r q4-b, fig.width=7, fig.height=5}
-# Frequências e porcentagens por estado civil
-freq_estado <- table(estado_civil)
-pct_ec <- round(prop.table(freq_estado) * 100, 2)
-labels_ec <- paste0(names(freq_estado), " (", pct_ec, "%)")
+```{r q4-b}
+pct_ec <- round(tab_ec_rel * 100, 1)
+labels_ec <- paste0(names(tab_ec_abs), " (", pct_ec, "%)")
 
-pie(
-  freq_estado,
-  labels = labels_ec,
-  main = "Distribuição dos Funcionários por Estado Civil",
-  col = c("lightblue", "salmon")
-)
+pie(tab_ec_abs, 
+    labels = labels_ec,
+    main = "Proporção por Estado Civil",
+    col = c("lightblue", "salmon"))
 ```
-
-O gráfico indica que 20 funcionários são casados (55,56%) e 16 são solteiros (44,44%). Portanto, há uma proporção um pouco maior de funcionários casados, embora as duas categorias estejam relativamente próximas.
 
 ## c) Histograma de Salário, com as classes da Questão 3.
 
-```{r q4-c, fig.width=7, fig.height=5}
-hist(
-  salario,
-  breaks = limites_classes,
-  right = FALSE,
-  include.lowest = TRUE,
-  main = "Distribuição dos Salários dos Funcionários",
-  xlab = "Salário (em salários mínimos)",
-  ylab = "Frequência absoluta",
-  col = "darkseagreen3",
-  border = "white"
-)
+```{r q4-c}
+hist(dados$salario, 
+     breaks = quebras, 
+     right = FALSE,
+     main = "Histograma de Salários",
+     xlab = "Salário (em salários mínimos)", 
+     ylab = "Frequência Absoluta",
+     col = "darkseagreen3",
+     border = "white")
 ```
-
-O histograma utiliza os mesmos limites definidos na Questão 3, mantendo a correspondência entre a tabela e a representação gráfica. A maior concentração está na segunda classe, de 7,5 a 11,0 salários mínimos, com 11 funcionários. Observa-se uma redução das frequências nas classes salariais mais elevadas.
 
 ## d) Boxplot de Salário.
 
-```{r q4-d, fig.width=7, fig.height=3.5}
-boxplot(
-  salario,
-  horizontal = TRUE,
-  main = "Boxplot dos Salários dos Funcionários",
-  xlab = "Salário (em salários mínimos)",
-  col = "gold"
-)
+```{r q4-d}
+boxplot(dados$salario, 
+        main = "Boxplot de Salário",
+        ylab = "Salário (em salários mínimos)",
+        col = "gold")
 ```
-
-O boxplot resume a distribuição dos salários por meio dos quartis e da mediana. A mediana é aproximadamente 10,17 salários mínimos. O gráfico também permite observar a dispersão dos valores e possíveis observações discrepantes. Para este conjunto de dados, não são identificados pontos além dos limites dos bigodes pelo critério padrão do boxplot.
 
 ## e) Boxplots comparativos de Salário por Grau de instrução.
 
-```{r q4-e, fig.width=7, fig.height=5}
-# Organizando as duas variáveis para a comparação
-dados_boxplot <- data.frame(
-  salario = salario,
-  grau_instrucao = grau_instrucao
-)
-
-boxplot(
-  salario ~ grau_instrucao,
-  data = dados_boxplot,
-  horizontal = TRUE,
-  main = "Distribuição dos Salários por Grau de Instrução",
-  xlab = "Salário (em salários mínimos)",
-  ylab = "Grau de instrução",
-  col = c("lightgray", "skyblue", "royalblue")
-)
+```{r q4-e}
+boxplot(salario ~ grau_instrucao, data = dados,
+        main = "Salário por Grau de Instrução",
+        xlab = "Grau de Instrução",
+        ylab = "Salário (em salários mínimos)",
+        col = c("lightgray", "skyblue", "royalblue"))
 ```
 
-Os boxplots permitem comparar as distribuições salariais dos grupos. As medianas observadas são aproximadamente 7,13 salários mínimos para o ensino fundamental, 10,91 para o ensino médio e 16,74 para o ensino superior. Assim, o grupo com ensino superior apresenta a maior mediana. Essas são comparações descritivas e não permitem afirmar que o grau de instrução causa as diferenças salariais observadas.
-
-## Diferença entre gráfico de barras e histograma
-
-O gráfico de barras representa categorias distintas e, por isso, apresenta espaços entre as barras. O histograma representa uma variável quantitativa agrupada em intervalos consecutivos; suas barras ficam justapostas para indicar a continuidade da escala numérica.
+- **Interpretação e diferença:** O **gráfico de barras** é usado para variáveis qualitativas ou discretas, possuindo espaços entre as barras para indicar categorias distintas. O **histograma** é usado para variáveis quantitativas contínuas agrupadas em intervalos, por isso suas barras são justapostas (coladas), representando a continuidade da escala numérica.
 
 ------------------------------------------------------------------------
-
-## Funcionalidades complementares utilizadas
-
-Durante a resolução das Questões 3 e 4, priorizamos as funções e os procedimentos apresentados em sala de aula, como `min()`, `max()`, `table()`, `prop.table()`, `cumsum()`, `data.frame()`, `barplot()`, `pie()`, `hist()` e `boxplot()`.
-
-Também foram utilizados alguns recursos complementares para atender às necessidades específicas da atividade:
-
-- **`log10()`:** utilizada no cálculo da regra de Sturges, que auxilia na determinação do número de classes.
-- **`seq()`:** utilizada para gerar os limites das classes salariais com amplitudes iguais.
-- **`cut()`:** utilizada para classificar cada salário no intervalo correspondente.
-- **`knitr::kable()`:** utilizada para melhorar a apresentação das tabelas no relatório, sem alterar os resultados estatísticos.
-- **Notação de fórmula no `boxplot()`:** a expressão `salario ~ grau_instrucao` permite agrupar os salários conforme o grau de instrução e comparar as distribuições em um único gráfico.
-
 
 # Questão 5
 
@@ -560,16 +416,29 @@ abline(h = c(lim_inf, lim_sup), col = "red", lty = 2, lwd = 2)
 
 ## a) Calcule o escore Z de cada salário, usando média e desvio-padrão amostral.
 
+###O escore padronizado Z representa a distância de uma observação em relação à média, expressa em unidades de desvio-padrão. Seu cálculo é dado por:
+
+$$
+Z_i = \frac{x_i - \bar{x}}{s}
+$$
+
 ```{r q7-a}
-z_sal <- (dados$salario - media_sal) / dp_sal
+media_sal <- mean(dados$`Número de salários`)
+dp_sal <- sd(dados$`Número de salários`)
+
+z_sal <- (dados$`Número de salários` - media_sal) / dp_sal
+
 round(z_sal, 2)
 ```
 
 ## b) Acrescente uma coluna com os escores ao data.frame.
 
+###Utilizamos o operador `$` para acrescentar uma nova coluna ao data.frame `dados`, armazenando os escores Z calculados no item anterior.
+
 ```{r q7-b}
-dados$escore_z <- z_sal
-head(dados[, c("id", "salario", "escore_z")])
+dados$`Escore Z` <- z_sal
+
+dados[, c("Identificador", "Número de salários", "Escore Z")]
 ```
 
 ## c) Identifique os funcionários com maior e menor Z.

@@ -53,13 +53,13 @@ names(dados)
 
 ### Os comandos utilizados foram `sapply(dados, class)` para conferir o tipo de cada coluna e `as.factor()` / `as.ordered()` / `as.integer()` / `as.numeric()` para converter as variáveis qualitativas em fatores.
 
-```{r q1-d}
+```{r q1-d-1}
 sapply(dados, class)
 ```
 
 ### Observa-se que os dados de `Estado Civil`, `Região de procedência`, `Grau de instrução`, `Número de filhos`. `Idade (anos)`, `Idade (meses)`, e `Número de salários` possuem tipos de dados inadequados. A fim de corrigir os tipos de dados, implementamos `as.factor` e `as.ordered`:
 
-```{r q1-d}
+```{r q1-d-2}
 dados$`Estado Civil` <- as.factor(dados$`Estado Civil`)
 dados$`Região de procedência` <- as.factor(dados$`Região de procedência`)
 dados$`Grau de instrução` <- as.ordered(dados$`Grau de instrução`)
@@ -138,15 +138,15 @@ tab_nf_rel <- prop.table(tab_nf_abs)
 cbind(Absoluta = tab_nf_abs, Relativa = round(tab_nf_rel, 4))
 ```
 
-## \### Quanto ao estado civil, observa-se equilíbrio entre casados e solteiros, com leve predominância de casados (cerca de 55,6% contra 44,4% de solteiros). Em relação à escolaridade, a maioria dos funcionários possui até o ensino médio completo, sendo o ensino médio a categoria modal e o ensino superior a menos frequente. Na origem geográfica, a distribuição é homogênea entre capital, interior e outra região (1/3 cada). Por fim, considerando os funcionários com registro de filhos, a maior concentração ocorre em até 2 filhos — com destaque para 2 filhos (35%) —, reduzindo-se gradualmente para 3 filhos (15%) e 4 filhos (5%).
+## Quanto ao estado civil, observa-se equilíbrio entre casados e solteiros, com leve predominância de casados (cerca de 55,6% contra 44,4% de solteiros). Em relação à escolaridade, a maioria dos funcionários possui até o ensino médio completo, sendo o ensino médio a categoria modal e o ensino superior a menos frequente. Na origem geográfica, a distribuição é homogênea entre capital, interior e outra região (1/3 cada). Por fim, considerando os funcionários com registro de filhos, a maior concentração ocorre em até 2 filhos — com destaque para 2 filhos (35%) —, reduzindo-se gradualmente para 3 filhos (15%) e 4 filhos (5%).
 
 # Questão 3
 
 ## a) Para Salário (em salários mínimos), determine mínimo, máximo e amplitude total.
 
 ```{r q3-a}
-min_sal <- min(dados$salario)
-max_sal <- max(dados$salario)
+min_sal <- min(dados$`Número de salários`)
+max_sal <- max(dados$`Número de salários`)
 amp_total <- max_sal - min_sal
 
 cat("Mínimo:", min_sal, "| Máximo:", max_sal, "| Amplitude Total:", amp_total)
@@ -157,8 +157,12 @@ cat("Mínimo:", min_sal, "| Máximo:", max_sal, "| Amplitude Total:", amp_total)
 ```{r q3-b}
 # Regra de Sturges como referência: 1 + 3.322 * log10(36) aprox. 6.17 -> 5 ou 6 classes
 # Exemplo com 5 classes de amplitude 4 (de 4 a 24)
+
 quebras <- seq(4, 24, by = 4)
-classes_sal <- cut(dados$salario, breaks = quebras, right = FALSE)
+classes_sal <- cut(dados$`Número de salários`, breaks = quebras, right = FALSE)
+
+quebras
+classes_sal
 ```
 
 - **Justificativa:** Utilizando a regra de Sturges ($k \approx 1 + 3,322 \log_{10}(36) \approx 6$), optou-se por 5 (ou 6) classes de amplitude igual a 4 salários mínimos para cobrir toda a amplitude total de forma simétrica e fácil de interpretar.
@@ -223,7 +227,7 @@ pie(tab_ec_abs,
 ## c) Histograma de Salário, com as classes da Questão 3.
 
 ```{r q4-c}
-hist(dados$salario, 
+hist(dados$`Número de salários`,
      breaks = quebras, 
      right = FALSE,
      main = "Histograma de Salários",
@@ -236,7 +240,7 @@ hist(dados$salario,
 ## d) Boxplot de Salário.
 
 ```{r q4-d}
-boxplot(dados$salario, 
+boxplot(dados$'Número de salários', 
         main = "Boxplot de Salário",
         ylab = "Salário (em salários mínimos)",
         col = "gold")
@@ -245,7 +249,7 @@ boxplot(dados$salario,
 ## e) Boxplots comparativos de Salário por Grau de instrução.
 
 ```{r q4-e}
-boxplot(salario ~ grau_instrucao, data = dados,
+boxplot(`Número de salários` ~ `Grau de instrução`, data = dados,
         main = "Salário por Grau de Instrução",
         xlab = "Grau de Instrução",
         ylab = "Salário (em salários mínimos)",
@@ -261,11 +265,11 @@ boxplot(salario ~ grau_instrucao, data = dados,
 ## a) Para Salário, calcule média aritmética, mediana e moda, caso exista.
 
 ```{r q5-a}
-media_sal <- mean(dados$salario)
-mediana_sal <- median(dados$salario)
+media_sal <- mean(dados$`Número de salários`)
+mediana_sal <- median(dados$`Número de salários`)
 
 # Função para verificar moda em dados contínuos
-freq_sal <- table(dados$salario)
+freq_sal <- table(dados$`Número de salários`)
 moda_sal <- names(freq_sal)[freq_sal == max(freq_sal)]
 
 cat("Média:", round(media_sal, 2), "\n")
@@ -281,7 +285,7 @@ if(max(freq_sal) == 1) {
 
 ```{r q5-b}
 # No R, o padrão da função quantile() é o método type = 7
-quantis <- quantile(dados$salario, probs = c(0.10, 0.25, 0.75, 0.90), type = 7)
+quantis <- quantile(dados$`Número de salários`, probs = c(0.10, 0.25, 0.75, 0.90), type = 7)
 quantis
 ```
 
@@ -311,7 +315,7 @@ cat("Média Original:", round(media_sal, 4), "| Média Agrupada:", round(media_a
 
 ## f) Discuta se a média representa adequadamente o salário típico, considerando também a mediana.
 
-*(Compare os valores de média e mediana: se forem próximos, a distribuição é relativamente simétrica e ambos representam bem o centro; se a média for puxada para cima por salários altos, a mediana representa melhor o salário típico).*
+A média salarial é de aproximadamente 11,12 salários mínimos, enquanto a mediana é de 10,165. Essa diferença sugere que os salários mais elevados influenciam a média, fazendo com que ela fique acima do valor central da distribuição. Embora a média seja útil para representar o conjunto de dados, a mediana representa melhor o salário típico dos funcionários, pois é menos influenciada pelos valores extremos.
 
 ------------------------------------------------------------------------
 
@@ -336,8 +340,8 @@ $$
 No R, as funções `var()` e `sd()` empregam o divisor $n-1$ e fornecem, portanto, as versões amostrais dessas medidas.
 
 ```{r q6-a}
-var_sal <- var(dados$salario)
-dp_sal <- sd(dados$salario)
+var_sal <- var(dados$`Número de salários`)
+dp_sal <- sd(dados$`Número de salários`)
 cv_sal <- (dp_sal / media_sal) * 100
 
 cat("Amplitude:", amp_total, "\n")
@@ -359,9 +363,9 @@ $$
 Os quartis são obtidos com `quantile()` (mesmo método type = 7 da Questão 5b) e o IIQ, diretamente com `IQR()`.
 
 ```{r q6-b}
-q1 <- quantile(dados$salario, 0.25)
-q3 <- quantile(dados$salario, 0.75)
-iiq_sal <- IQR(dados$salario)
+q1 <- quantile(dados$`Número de salários`, 0.25)
+q3 <- quantile(dados$`Número de salários`, 0.75)
+iiq_sal <- IQR(dados$`Número de salários`)
 
 cat("Q1:", q1, "| Q3:", q3, "\n")
 cat("Intervalo interquartílico:", round(iiq_sal, 4), "\n")
@@ -381,7 +385,7 @@ $$
 lim_inf <- q1 - 1.5 * iiq_sal
 lim_sup <- q3 + 1.5 * iiq_sal
 
-outliers <- dados$salario[dados$salario < lim_inf | dados$salario > lim_sup]
+outliers <- dados$`Número de salários`[dados$`Número de salários` < lim_inf | dados$`Número de salários` > lim_sup]
 
 cat("Limite inferior:", round(lim_inf, 4), "| Limite superior:", round(lim_sup, 4), "\n")
 cat("Outliers encontrados:", ifelse(length(outliers) == 0, "Nenhum", outliers), "\n")
@@ -394,7 +398,7 @@ cat("Outliers encontrados:", ifelse(length(outliers) == 0, "Nenhum", outliers), 
 Reproduzimos abaixo o boxplot da Questão 4(d), acrescentando as cercas calculadas no item 6(c). Como não há outliers, os bigodes do boxplot terminam exatamente nos valores extremos da amostra.
 
 ```{r q6-d}
-boxplot(dados$salario,
+boxplot(dados$`Número de salários`,
         ylim = c(-4, 26),
         main = "Boxplot de Salário e cercas do critério 1,5×IIQ",
         ylab = "Salário (em salários mínimos)",
@@ -416,11 +420,15 @@ abline(h = c(lim_inf, lim_sup), col = "red", lty = 2, lwd = 2)
 
 ## a) Calcule o escore Z de cada salário, usando média e desvio-padrão amostral.
 
-###O escore padronizado Z representa a distância de uma observação em relação à média, expressa em unidades de desvio-padrão. Seu cálculo é dado por:
+O escore padronizado Z representa a distância de uma observação em relação à média, expressa em unidades de desvio-padrão. Seu cálculo é dado por:
 
 $$
 Z_i = \frac{x_i - \bar{x}}{s}
 $$
+
+Em que $x_i$ representa o salário de cada funcionário, $\bar{x}$ representa a média salarial e $s$ representa o desvio-padrão amostral.
+
+Utilizamos a função `mean()` para calcular a média aritmética e a função `sd()` para calcular o desvio-padrão amostral. Em seguida, aplicamos diretamente a fórmula do escore Z ao vetor de salários.
 
 ```{r q7-a}
 media_sal <- mean(dados$`Número de salários`)
@@ -431,9 +439,15 @@ z_sal <- (dados$`Número de salários` - media_sal) / dp_sal
 round(z_sal, 2)
 ```
 
+**Justificativa:** A função `sd()` calcula o desvio-padrão amostral utilizando o divisor n - 1 no cálculo da variância. A função `round()` é utilizada apenas para apresentar os resultados com duas casas decimais, preservando a precisão dos valores armazenados.
+
+**Interpretação:** Foram obtidos 36 escores padronizados, um para cada funcionário. Esses valores permitem comparar a posição de cada salário em relação à média salarial, utilizando o desvio-padrão como unidade de medida.
+
 ## b) Acrescente uma coluna com os escores ao data.frame.
 
-###Utilizamos o operador `$` para acrescentar uma nova coluna ao data.frame `dados`, armazenando os escores Z calculados no item anterior.
+Utilizamos o operador `$` para acrescentar uma nova coluna ao data.frame `dados`, armazenando os escores Z calculados no item anterior.
+
+Utilizamos o operador `$` e o operador de atribuição `<-` para acrescentar uma nova coluna ao data.frame `dados`, denominada `Escore Z`, contendo os valores calculados no item anterior.
 
 ```{r q7-b}
 dados$`Escore Z` <- z_sal
@@ -441,38 +455,93 @@ dados$`Escore Z` <- z_sal
 dados[, c("Identificador", "Número de salários", "Escore Z")]
 ```
 
+**Justificativa:** A inclusão dos escores no data.frame permite associar cada valor padronizado ao respectivo funcionário e ao seu salário. Para facilitar a visualização dos resultados, foram selecionadas apenas as três colunas relevantes para esta análise.
+
 ## c) Identifique os funcionários com maior e menor Z.
 
+Utilizamos as funções `max()` e `min()` para determinar os valores extremos dos escores Z. Em seguida, utilizamos o operador lógico `|` (OU) para selecionar, em uma única tabela, os funcionários que possuem o maior ou o menor escore Z.
+
 ```{r q7-c}
-dados[which.max(dados$escore_z), c("id", "salario", "escore_z")]
-dados[which.min(dados$escore_z), c("id", "salario", "escore_z")]
+dados[dados$`Escore Z` == max(dados$`Escore Z`) |
+      dados$`Escore Z` == min(dados$`Escore Z`),
+      c("Identificador", "Número de salários", "Escore Z")]
 ```
+
+**Interpretação:** O funcionário de identificador 36 apresenta o maior escore Z, aproximadamente 2,65, indicando que seu salário está 2,65 desvios-padrão acima da média salarial. O funcionário de identificador 1 apresenta o menor escore Z, aproximadamente -1,55, indicando que seu salário está 1,55 desvio-padrão abaixo da média salarial.
 
 ## d) Conte quantos funcionários têm Z \> 1 e Z \< -1.
 
-```{r q7-d}
-acima_1 <- sum(dados$escore_z > 1)
-abaixo_menos_1 <- sum(dados$escore_z < -1)
+Utilizamos condições lógicas para selecionar os funcionários com escore Z superior a 1 e inferior a -1. Em seguida, utilizamos a função `nrow()` para determinar a quantidade de funcionários que satisfazem cada condição.
 
-cat("Funcionários com Z > 1:", acima_1, "\n")
-cat("Funcionários com Z < -1:", abaixo_menos_1, "\n")
+```{r q7-d}
+acima_1 <- dados[dados$`Escore Z` > 1,]
+abaixo_menos_1 <- dados[dados$`Escore Z` < -1,]
+
+cat("Funcionários com Z > 1:", nrow(acima_1), "\n")
+cat("Funcionários com Z < -1:", nrow(abaixo_menos_1), "\n")
 ```
+
+**Interpretação:** Existem 7 funcionários cujos salários estão mais de um desvio-padrão acima da média salarial e 5 funcionários cujos salários estão mais de um desvio-padrão abaixo da média salarial. Essa diferença indica que há mais funcionários acima desse limite superior do que abaixo do limite inferior.
 
 ## e) Interprete os valores positivos, negativos e nulos.
 
-• Positivos ($Z > 0$): Funcionários que ganham acima da média da empresa (medido em unidades de desvio-padrão). • Negativos ($Z < 0$): Funcionários que ganham abaixo da média. • Nulos ($Z = 0$): Funcionários cujo salário é exatamente igual à média geral.
+O escore Z permite interpretar a posição de cada salário em relação à média salarial do conjunto de funcionários.
+
+- **Valores positivos (**$Z > 0$): indicam que o salário do funcionário está acima da média salarial.
+- **Valores negativos (**$Z < 0$): indicam que o salário do funcionário está abaixo da média salarial.
+- **Valores nulos (**$Z = 0$): indicam que o salário do funcionário é exatamente igual à média salarial.
+
+O valor absoluto do escore Z indica a distância entre o salário observado e a média, expressa em unidades de desvio-padrão.
+
+Na base de dados analisada, foram encontrados escores positivos e negativos, mas nenhum escore exatamente igual a zero. Isso significa que nenhum funcionário possui salário exatamente igual à média salarial.
 
 # Questão 8
 
 ## a) Calcule média, mediana e desvio-padrão amostral dos salários por grau de instrução.
 
+Inicialmente, utilizamos condições para separar os salários dos funcionários de acordo com o grau de instrução. Em seguida, aplicamos as funções `mean()`, `median()` e `sd()` para calcular, respectivamente, a média aritmética, a mediana e o desvio-padrão amostral de cada grupo.
+
 ```{r q8-a}
-medias_gi <- tapply(dados$salario, dados$grau_instrucao, mean)
-medianas_gi <- tapply(dados$salario, dados$grau_instrucao, median)
-dps_gi <- tapply(dados$salario, dados$grau_instrucao, sd)
+# Separação dos salários por grau de instrução
+sal_fundamental <- dados$`Número de salários`[
+  dados$`Grau de instrução` == "fundamental"]
+
+sal_medio <- dados$`Número de salários`[
+  dados$`Grau de instrução` == "médio"]
+
+sal_superior <- dados$`Número de salários`[
+  dados$`Grau de instrução` == "superior"]
+
+# Médias
+medias_gi <- c(
+  fundamental = mean(sal_fundamental),
+  médio = mean(sal_medio),
+  superior = mean(sal_superior)
+)
+medias_gi
+
+# Medianas
+medianas_gi <- c(
+  fundamental = median(sal_fundamental),
+  médio = median(sal_medio),
+  superior = median(sal_superior)
+)
+medianas_gi
+
+# Desvios-padrão amostrais
+dps_gi <- c(
+  fundamental = sd(sal_fundamental),
+  médio = sd(sal_medio),
+  superior = sd(sal_superior)
+)
+dps_gi
 ```
 
+**Justificativa:** A separação dos salários por grau de instrução permite analisar individualmente cada grupo de funcionários. A média e a mediana são medidas de tendência central, enquanto o desvio-padrão amostral é uma medida de dispersão que permite avaliar a variabilidade salarial dentro de cada grupo.
+
 ## b) Organize os resultados em tabela comparativa.
+
+Utilizamos a função `data.frame()` para organizar as medidas estatísticas calculadas no item anterior em uma tabela, relacionando cada grau de instrução à sua respectiva média, mediana e desvio-padrão amostral.
 
 ```{r q8-b}
 tabela_q8 <- data.frame(
@@ -481,20 +550,42 @@ tabela_q8 <- data.frame(
   Mediana = round(as.numeric(medianas_gi), 2),
   Desvio_Padrao = round(as.numeric(dps_gi), 2)
 )
+
 tabela_q8
 ```
 
+**Justificativa:** A organização dos resultados em uma única tabela facilita a comparação das medidas de tendência central e de dispersão entre os diferentes graus de instrução. Os valores foram apresentados com duas casas decimais para facilitar a leitura, mantendo-se a precisão original nos vetores calculados no item anterior.
+
 ## c) Identifique o grupo com maior média e aquele com maior dispersão absoluta.
 
+Utilizamos a função `max()` para identificar a maior média e o maior desvio-padrão amostral entre os graus de instrução. Em seguida, utilizamos condições lógicas para selecionar os grupos correspondentes.
+
 ```{r q8-c}
-cat("Maior média:", tabela_q8$Grau_Instrucao[which.max(tabela_q8$Media)], "\n")
-cat("Maior dispersão absoluta (Desvio-Padrão):", tabela_q8$Grau_Instrucao[which.max(tabela_q8$Desvio_Padrao)], "\n")
+# Grupo com maior média salarial
+maior_media <- names(medias_gi)[medias_gi == max(medias_gi)]
+
+# Grupo com maior dispersão absoluta
+maior_dispersao <- names(dps_gi)[dps_gi == max(dps_gi)]
+
+cat("Grupo com maior média:", maior_media, "\n")
+cat("Maior média:", round(max(medias_gi), 2), "\n")
+
+cat("Grupo com maior dispersão absoluta:", maior_dispersao, "\n")
+cat("Maior desvio-padrão:", round(max(dps_gi), 2), "\n")
 ```
+
+**Justificativa:** O desvio-padrão amostral foi utilizado como medida de dispersão absoluta por expressar a variabilidade dos salários na mesma unidade de medida dos dados originais, ou seja, em salários mínimos.
+
+**Interpretação:** O grupo de funcionários com ensino superior apresenta a maior média salarial, de aproximadamente 16,48 salários mínimos, e a maior dispersão absoluta, com desvio-padrão amostral de aproximadamente 4,50 salários mínimos. Isso indica que, além de possuir a maior remuneração média, esse grupo apresenta a maior variabilidade absoluta entre os salários de seus integrantes.
 
 ## d) Compare as medidas e os boxplots da Questão 4.
 
-(Relacione a subida das medianas e o aumento da altura das caixas nos boxplots da Questão 4e com o crescimento das médias e dos desvios-padrão na tabela acima conforme aumenta a escolaridade).
+Comparando as medidas calculadas com os boxplots da Questão 4(e), percebe-se que a média e a mediana salarial aumentam conforme o grau de instrução. O grupo com ensino superior também apresenta o maior desvio-padrão, indicando maior variação salarial entre seus funcionários.
+
+Além disso, os boxplots mostram uma sobreposição entre os grupos, ou seja, nem sempre um funcionário com maior escolaridade recebe um salário superior ao de outro com menor escolaridade.
 
 ## e) Conclusão
 
-(Escreva aqui seu texto de 10 a 15 linhas sintetizando que maiores níveis de escolaridade estão associados a faixas salariais mais elevadas e maior heterogeneidade interna, destacando como o RH pode usar esse diagnóstico para planos de carreira e equidade salarial — lembrando sempre que análises descritivas apontam associações, mas não provam relação de causa e efeito isolada, pois fatores como tempo de casa e cargo não foram controlados).
+A partir dos resultados obtidos, percebe-se que os funcionários com maior grau de instrução tendem a receber salários mais elevados. O grupo com ensino superior apresenta a maior média salarial, mas também a maior variação entre os salários. Além disso, a sobreposição das distribuições mostra que existem funcionários com menor escolaridade que recebem salários superiores aos de funcionários com maior formação.
+
+Essas informações podem auxiliar a empresa na identificação de diferenças salariais, na elaboração de planos de carreira e na definição de critérios de remuneração mais equilibrados. Entretanto, não se pode afirmar que o grau de instrução seja a causa dessas diferenças, uma vez que outros fatores, como cargo, experiência profissional e tempo de serviço, não foram considerados na análise.
